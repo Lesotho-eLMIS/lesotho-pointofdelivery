@@ -15,13 +15,28 @@
 
 package org.openlmis.pointofdelivery.repository;
 
+import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.UUID;
 import org.openlmis.pointofdelivery.domain.event.PointOfDeliveryEvent;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.PagingAndSortingRepository;
 import org.springframework.data.repository.query.Param;
 
 public interface PointOfDeliveryEventsRepository extends
         PagingAndSortingRepository<PointOfDeliveryEvent, UUID> {
   List<PointOfDeliveryEvent> findByDestinationId(@Param("destinationId") UUID destinationId);
+
+  @Query("SELECT p FROM PointOfDeliveryEvent p WHERE p.destinationId = :destinationId AND p.packingDate BETWEEN :startDate AND :endDate")
+  List<PointOfDeliveryEvent> findByDestinationIdAndReceivingDateBetween(
+        @Param("destinationId") UUID destinationId,
+        @Param("startDate") ZonedDateTime startDate,
+        @Param("endDate") ZonedDateTime endDate
+  );
+
+  @Query("SELECT p FROM PointOfDeliveryEvent p WHERE p.destinationId = :destinationId AND p.packingDate <= :endDate")
+  List<PointOfDeliveryEvent> findByDestinationIdBeforeEndDate(
+        @Param("destinationId") UUID destinationId,
+        @Param("endDate") ZonedDateTime endDate
+  );
 }

@@ -15,6 +15,7 @@
 
 package org.openlmis.pointofdelivery.service;
 
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -56,9 +57,25 @@ public class PointOfDeliveryService {
    * @param destinationId destination id.
    * @return a list of pod events.
    */
-  public List<PointOfDeliveryEventDto> getPointOfDeliveryEventsByDestinationId(UUID destinationId) {
-    List<PointOfDeliveryEvent> pointOfDeliveryEvents = pointOfDeliveryEventsRepository
+  public List<PointOfDeliveryEventDto> getPointOfDeliveryEventsByDestinationId(UUID destinationId, 
+              ZonedDateTime startDate, ZonedDateTime endDate) {
+
+    List<PointOfDeliveryEvent> pointOfDeliveryEvents = new ArrayList<PointOfDeliveryEvent>();
+    
+    if (startDate == null && endDate == null) {
+      pointOfDeliveryEvents = pointOfDeliveryEventsRepository
         .findByDestinationId(destinationId);
+    } else if (startDate == null && endDate != null) {
+      pointOfDeliveryEvents = pointOfDeliveryEventsRepository
+        .findByDestinationIdBeforeEndDate(destinationId,endDate);
+    } else if (startDate != null && endDate == null) {
+      endDate = ZonedDateTime.now();
+      pointOfDeliveryEvents = pointOfDeliveryEventsRepository
+        .findByDestinationIdAndReceivingDateBetween(destinationId, startDate, endDate);
+    } else {
+      pointOfDeliveryEvents = pointOfDeliveryEventsRepository
+        .findByDestinationIdAndReceivingDateBetween(destinationId, startDate, endDate);
+    }
     
     if (pointOfDeliveryEvents == null) {
       return Collections.emptyList();

@@ -21,6 +21,7 @@ import static org.springframework.http.HttpStatus.OK;
 import static org.springframework.web.bind.annotation.RequestMethod.GET;
 import static org.springframework.web.bind.annotation.RequestMethod.POST;
 
+import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.UUID;
 import org.openlmis.pointofdelivery.dto.PointOfDeliveryEventDto;
@@ -94,16 +95,19 @@ public class PointOfDeliveryController extends BaseController {
    * List point of delivery event.
    *
    * @param destinationId a destination facility id.
+   * @param startDate for filtering records.
+   * @param endDate for filtering records.
    * @return List of pod events.
    */
   @RequestMapping(method = GET)
   public ResponseEntity<List<PointOfDeliveryEventDto>> getPointOfDeliveryEvents(
-      @RequestParam() UUID destinationId) {
+      @RequestParam() UUID destinationId, @RequestParam(required = false) ZonedDateTime startDate, 
+      @RequestParam(required = false) ZonedDateTime endDate) {
 
     LOGGER.debug("Try to load point of delivery events");
 
     List<PointOfDeliveryEventDto> podsToReturn = 
-        pointOfDeliveryService.getPointOfDeliveryEventsByDestinationId(destinationId);
+        pointOfDeliveryService.getPointOfDeliveryEventsByDestinationId(destinationId,startDate,endDate);
     
     return new ResponseEntity<>(podsToReturn, OK);
     // Profiler profiler = getProfiler("LIST_POD_EVENTS", pointOfDeliveryEventDto);

@@ -15,7 +15,7 @@
 
 package org.openlmis.pointofdelivery.repository;
 
-import java.time.ZonedDateTime;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 import org.openlmis.pointofdelivery.domain.event.PointOfDeliveryEvent;
@@ -27,16 +27,16 @@ public interface PointOfDeliveryEventsRepository extends
         PagingAndSortingRepository<PointOfDeliveryEvent, UUID> {
   List<PointOfDeliveryEvent> findByDestinationId(@Param("destinationId") UUID destinationId);
 
-  @Query("SELECT p FROM PointOfDeliveryEvent p WHERE p.destinationId = :destinationId AND p.packingDate BETWEEN :startDate AND :endDate")
+  @Query("SELECT p FROM PointOfDeliveryEvent p WHERE p.destinationId = :destinationId AND p.receivingDate BETWEEN :startDate AND :endDate")
   List<PointOfDeliveryEvent> findByDestinationIdAndReceivingDateBetween(
         @Param("destinationId") UUID destinationId,
-        @Param("startDate") ZonedDateTime startDate,
-        @Param("endDate") ZonedDateTime endDate
+        @Param("startDate") LocalDate startDate,
+        @Param("endDate") LocalDate endDate
   );
 
-  @Query("SELECT p FROM PointOfDeliveryEvent p WHERE p.destinationId = :destinationId AND p.packingDate <= :endDate")
+  @Query("SELECT p FROM PointOfDeliveryEvent p WHERE p.destinationId = :destinationId AND p.receivingDate <= :endDate")
   List<PointOfDeliveryEvent> findByDestinationIdBeforeEndDate(
         @Param("destinationId") UUID destinationId,
-        @Param("endDate") ZonedDateTime endDate
+        @Param("endDate") LocalDate endDate
   );
 }

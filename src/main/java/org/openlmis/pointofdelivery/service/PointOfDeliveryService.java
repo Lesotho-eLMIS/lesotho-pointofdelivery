@@ -15,7 +15,9 @@
 
 package org.openlmis.pointofdelivery.service;
 
-import java.time.ZonedDateTime;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -58,23 +60,38 @@ public class PointOfDeliveryService {
    * @return a list of pod events.
    */
   public List<PointOfDeliveryEventDto> getPointOfDeliveryEventsByDestinationId(UUID destinationId, 
-              ZonedDateTime startDate, ZonedDateTime endDate) {
+              String startDate, String endDate) {
 
     List<PointOfDeliveryEvent> pointOfDeliveryEvents = new ArrayList<PointOfDeliveryEvent>();
+
+    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+    try {
+      LocalDate finalStartDate = null;
+      LocalDate finalEndDate = null;
+      if (startDate != null) {
+        finalStartDate = LocalDate.parse(startDate,formatter);
+      }
+      if (endDate != null) {
+        finalEndDate = LocalDate.parse(endDate,formatter);
+      }
     
-    if (startDate == null && endDate == null) {
-      pointOfDeliveryEvents = pointOfDeliveryEventsRepository
-        .findByDestinationId(destinationId);
-    } else if (startDate == null && endDate != null) {
-      pointOfDeliveryEvents = pointOfDeliveryEventsRepository
-        .findByDestinationIdBeforeEndDate(destinationId,endDate);
-    } else if (startDate != null && endDate == null) {
-      endDate = ZonedDateTime.now();
-      pointOfDeliveryEvents = pointOfDeliveryEventsRepository
-        .findByDestinationIdAndReceivingDateBetween(destinationId, startDate, endDate);
-    } else {
-      pointOfDeliveryEvents = pointOfDeliveryEventsRepository
-        .findByDestinationIdAndReceivingDateBetween(destinationId, startDate, endDate);
+      if (finalStartDate == null && finalEndDate == null) {
+        pointOfDeliveryEvents = pointOfDeliveryEventsRepository
+          .findByDestinationId(destinationId);
+      } else if (finalStartDate == null && finalEndDate != null) {
+        pointOfDeliveryEvents = pointOfDeliveryEventsRepository
+          .findByDestinationIdBeforeEndDate(destinationId,finalEndDate);
+      } else if (finalStartDate != null && finalEndDate == null) {
+        finalEndDate = LocalDate.now();
+        pointOfDeliveryEvents = pointOfDeliveryEventsRepository
+          .findByDestinationIdAndReceivingDateBetween(destinationId, finalStartDate, finalEndDate);
+      } else {
+        pointOfDeliveryEvents = pointOfDeliveryEventsRepository
+          .findByDestinationIdAndReceivingDateBetween(destinationId, finalStartDate, finalEndDate);
+      }
+
+    } catch (DateTimeParseException e) {
+      LOGGER.error("Invalid date format: " + e.getMessage());
     }
     
     if (pointOfDeliveryEvents == null) {

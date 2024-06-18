@@ -21,7 +21,6 @@ import static org.springframework.http.HttpStatus.OK;
 import static org.springframework.web.bind.annotation.RequestMethod.GET;
 import static org.springframework.web.bind.annotation.RequestMethod.POST;
 
-import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.UUID;
 import org.openlmis.pointofdelivery.dto.PointOfDeliveryEventDto;
@@ -101,8 +100,8 @@ public class PointOfDeliveryController extends BaseController {
    */
   @RequestMapping(method = GET)
   public ResponseEntity<List<PointOfDeliveryEventDto>> getPointOfDeliveryEvents(
-      @RequestParam() UUID destinationId, @RequestParam(required = false) ZonedDateTime startDate, 
-      @RequestParam(required = false) ZonedDateTime endDate) {
+      @RequestParam() UUID destinationId, @RequestParam(required = false) String startDate, 
+      @RequestParam(required = false) String endDate) {
 
     LOGGER.debug("Try to load point of delivery events");
 
